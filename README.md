@@ -21,6 +21,19 @@ spesifik løser dette gjennom fire faser: **Forstå → Spesifiser → Bygg → 
 
 Fullstendig dokumentasjon og metodebeskrivelse: **[ortenheim.github.io/spesifik](https://ortenheim.github.io/spesifik/)**
 
+## Documentation
+
+Detaljert metodikk og teknisk dybde (norsk):
+
+- [Fire faser](docs/fire-faser.md) — Forstå, Spesifiser, Bygg, Verifiser og QA som rød tråd
+- [Roller og overganger](docs/roller-og-overganger.md) — designer, PM, utvikler, QA og overgangsmatrisen
+- [TLT-syklusen](docs/tlt-syklus.md) — Tight · Loose · Tight, 6-ukers sprint-syklus
+- [HTML-spec-artefakten](docs/html-spec-artefakt.md) — gap-bevisst spec-container og de tre reglene
+- [Spis KI-elefanten i biter](docs/spis-ki-elefanten.md) — seks assessment-steg og workshop-formatet
+- [Hvorfor nå](docs/hvorfor-na.md) — EU AI Act, GDPR, NSM, anskaffelser, multi-team, forvaltning
+- [Repoer](docs/repoer.md) — de seks repoene i økosystemet
+- [Quickstart](docs/quickstart.md) — kommandoene for utviklere
+
 ## Lisens
 
 [EUPL-1.2](https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12)
