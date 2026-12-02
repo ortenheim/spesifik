@@ -9,7 +9,7 @@ KI skriver stadig mer av koden, mens spec, prosess og kunnskap blir liggende igj
 ## Kontakt
 
 Mikael Örtenheim, Karl Peder Mortensen · Experis Norge, AI Center of Excellence
-[mikael.ortenheim@experis.no](mailto:mikael.ortenheim@experis.no)
+[mikael.ortenheim@experis.no](mailto:mikael.ortenheim@experis.no) · [karl.peder.mortensen@no.experis.com](mailto:karl.peder.mortensen@no.experis.com)
 
 ## Lisens
 
