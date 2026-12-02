@@ -6,7 +6,7 @@ Alt utvikles foreløpig i ett repo: **[github.com/ortenheim/spesifik](https://gi
 
 ## spesifik-core
 
-**Metodikk og kommandoer.** `alpha · v0.1` · Faser: alle · Roller: alle (inkl. TLT og QA)
+**Metodikk og kommandoer.** `planlagt · v0.1` · Faser: alle · Roller: alle (inkl. TLT og QA)
 
 SPEK.md-skjema, SC-ID-standard, slash-kommandoer, hooks, constitution-mal og conformance-suite.
 
@@ -19,7 +19,7 @@ conformance/      — Bronse · Sølv · Gull
 
 ## mcp-spesifik
 
-**ADO-sync-motoren.** `alpha` · Fase 3: Bygg · Roller: PM, utvikler
+**ADO-sync-motoren.** `planlagt` · Fase 3: Bygg · Roller: PM, utvikler
 
 Toveis ADO ↔ SPEK.md via MCP. Drift-score, konfliktløsning, epic-til-spec og spec-til-tasks.
 
@@ -32,7 +32,7 @@ Webhook + polling fallback
 
 ## html-spec-renderer
 
-**HTML-spec-artefakt.** `alpha` · Fase 4: Verifiser · Roller: QA, alle
+**HTML-spec-artefakt.** `planlagt` · Fase 4: Verifiser · Roller: QA, alle
 
 Bygger gap-bevisst HTML fra SPEK.md + Figma-referanser + ADO + QA-resultater. Publiserer til ADO Wiki. Art. 11-klar. Se [HTML-spec-artefakten](html-spec-artefakt.md).
 
@@ -45,7 +45,7 @@ annex-iv-exporter        — daterte testlogger
 
 ## spesifik-templates
 
-**SPEK-maler og startpakker.** `alpha` · Fase 1–2 · Roller: PM, designer
+**SPEK-maler og startpakker.** `planlagt` · Fase 1–2 · Roller: PM, designer
 
 Ferdige SPEK.md-maler for norske offentlig-sektor-mønstre. GDPR-vasket, NSM-merket, AI Act-klassifisert.
 
@@ -57,7 +57,7 @@ no/brreg-oppslag/    — orgnr-validering
 
 ## skills-no
 
-**Norske Claude Code-skills.** `alpha` · Assessment · QA lag 1 · Fase 4
+**Norske Claude Code-skills.** `planlagt` · Assessment · QA lag 1 · Fase 4
 
 Skills som vet hva Datatilsynet, NSM, Digdir og Altinn er. Kjører som CI-gates i QA-laget.
 
