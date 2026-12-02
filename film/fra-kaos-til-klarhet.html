@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spesifik — Fra kaos til klarhet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+:root{
+  --bg:#0E1116; --bg2:#151A22; --bg3:#1C222C;
+  --text:#ECE7DB; --muted:#A8A396; --dim:#6E6B63;
+  --gold:#D4A95C; --gold-l:#E9C987; --gold-dim:rgba(212,169,92,.16);
+  --green:#6DB38A; --yellow:#D9B648; --red:#D9695A; --blue:#6A9BC9;
+  --line:rgba(236,231,219,.12);
+  --serif:'Cormorant Garamond',Georgia,serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--serif)}
+#root{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+.scene{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+.sc{position:relative;width:100%;height:100%;padding:110px 150px 120px;display:flex;flex-direction:column;gap:34px}
+.glow{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(212,169,92,.10),rgba(212,169,92,0) 65%)}
+.kicker{font-family:var(--mono);font-size:24px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.t{font-weight:600;font-size:92px;line-height:1.04;letter-spacing:-.01em;max-width:1600px}
+.t em{font-style:italic;color:var(--gold-l)}
+.p{font-size:40px;line-height:1.35;color:var(--muted);max-width:1500px;font-weight:500}
+.p b{color:var(--text);font-weight:600}
+.src{position:absolute;left:150px;bottom:56px;font-family:var(--mono);font-size:19px;color:var(--dim);letter-spacing:.04em}
+.num{font-weight:600;font-size:200px;line-height:.9;color:var(--gold-l);font-variant-numeric:tabular-nums}
+.stat{display:flex;flex-direction:column;gap:18px}
+.stat .lab{font-size:36px;line-height:1.3;color:var(--muted);max-width:480px}
+.row{display:flex;gap:60px}
+.card{background:var(--bg2);border:1.5px solid var(--line);border-radius:22px;padding:34px 40px}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:12px 24px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg2);font-family:var(--mono);font-size:24px;color:var(--muted);white-space:nowrap}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
+.node{position:absolute;width:250px;height:84px;margin:-42px 0 0 -125px;border-radius:16px;border:2px solid var(--line);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;color:var(--text);text-align:center}
+.tag{position:absolute;font-family:var(--mono);font-size:18px;color:var(--muted);white-space:nowrap;transform:translateX(-50%)}
+svg.w{position:absolute;inset:0;overflow:visible;pointer-events:none}
+svg.w path,svg.w line{fill:none;stroke-width:3}
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.person{position:absolute;width:120px;height:220px}
+.person i{position:absolute;left:30px;top:0;width:60px;height:60px;border-radius:50%;background:#2A313C}
+.person b{position:absolute;left:0;top:72px;width:120px;height:148px;border-radius:60px 60px 18px 18px;background:#2A313C}
+.person span{position:absolute;left:50%;top:236px;transform:translateX(-50%);font-family:var(--mono);font-size:20px;color:var(--muted);white-space:nowrap}
+.foot{position:absolute;right:150px;bottom:56px;font-family:var(--mono);font-size:19px;color:var(--dim);letter-spacing:.08em}
+
+/* ── player (browser only) ── */
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;flex-direction:column;gap:8px;padding:10px 14px 12px;
+  background:linear-gradient(0deg,rgba(8,10,14,.92),rgba(8,10,14,0));font-family:var(--mono);color:#cfc9bd;transition:opacity .35s}
+#ui.on{display:flex} #ui.hide{opacity:0}
+#bar{position:relative;height:18px;cursor:pointer;touch-action:none}
+#bar .tr{position:absolute;left:0;right:0;top:7px;height:4px;border-radius:2px;background:rgba(236,231,219,.18)}
+#bar .fi{position:absolute;left:0;top:7px;height:4px;border-radius:2px;background:var(--gold);width:0}
+#bar .st{position:absolute;top:3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#0E1116;border:2px solid rgba(236,231,219,.5);cursor:pointer;padding:0}
+#bar .st.done{border-color:var(--gold);background:var(--gold)}
+#bar .st.cur{border-color:var(--gold-l);background:var(--gold-l);transform:scale(1.25)}
+#ctl{display:flex;align-items:center;gap:6px}
+#ctl button{appearance:none;border:0;background:transparent;color:#ECE7DB;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+#ctl button:hover,#ctl button:focus-visible{background:rgba(236,231,219,.12);outline:none}
+#ctl svg{width:18px;height:18px;fill:currentColor}
+#lab{flex:1;min-width:0;font-size:12.5px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:6px}
+#lab b{color:var(--gold);font-weight:500}
+#tm{font-size:12px;color:#8d877c;font-variant-numeric:tabular-nums}
+#big{position:fixed;left:50%;top:50%;z-index:40;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:1.5px solid var(--gold);
+  background:rgba(14,17,22,.65);display:none;place-items:center;cursor:pointer;color:var(--gold)}
+#big svg{width:28px;height:28px;fill:currentColor;margin-left:4px}
+#big.on{display:grid}
+@media (max-width:520px){#lab{font-size:11px} #tm{display:none} #ctl button{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="108" data-width="1920" data-height="1080">
+
+<!-- 01 · ÅPNING -->
+<section id="s1" class="scene clip" data-start="0" data-duration="6" data-track-index="1" data-title="Fra kaos til klarhet">
+  <div class="glow" style="left:560px;top:140px;width:800px;height:800px"></div>
+  <div class="sc" style="justify-content:center;align-items:center;text-align:center;gap:44px">
+    <div id="s1-title" class="t" style="font-size:168px;max-width:none"><span class="w1">Fra kaos</span> <span class="w2">til</span> <span class="w3">klarhet</span></div>
+    <div id="s1-sub" class="p" style="font-style:italic;max-width:1300px">Hva skjer når KI skriver mesteparten av koden — og ingen vet lenger hva som egentlig ble bygd?</div>
+  </div>
+</section>
+
+<!-- 02 · VIRKELIGHETEN -->
+<section id="s2" class="scene clip" data-start="6" data-duration="8" data-track-index="2" data-title="Alle bruker KI nå">
+  <div id="s2-parts" style="position:absolute;inset:0"></div>
+  <div class="sc">
+    <div class="kicker" data-in="fade">Virkeligheten i 2026</div>
+    <div class="t" data-in="up">Alle bruker KI nå. <em>Og det er ikke lenger en pilot.</em></div>
+    <div class="row" style="margin-top:50px;gap:90px">
+      <div class="stat" data-in="up"><div class="num"><span id="s2-n1">0</span> %</div><div class="lab">av utviklere bruker KI-agenter ukentlig</div></div>
+      <div class="stat" data-in="up"><div class="num"><span id="s2-n2">0</span> %</div><div class="lab">bruker dem hver dag</div></div>
+      <div class="stat" data-in="up"><div class="num"><span id="s2-n3">0</span> %</div><div class="lab">av lederne sier KI skriver eller refaktorerer over halvparten av koden</div></div>
+    </div>
+  </div>
+  <div class="src" data-in="fade">Kilder: JetBrains, AI Coding Agent Adoption 2026 · New Relic, State of AI Coding 2026</div>
+</section>
+
+<!-- 03 · BAKSIDEN -->
+<section id="s3" class="scene clip" data-start="14" data-duration="9" data-track-index="1" data-title="Men det er en bakside">
+  <div class="sc" style="gap:30px">
+    <div class="kicker" data-in="fade">Men det er en bakside</div>
+    <div class="t" data-in="up">Koden ser bra ut. <em>Så eksploderer den i produksjon.</em></div>
+    <div id="s3-ok" class="card" style="display:flex;align-items:center;gap:34px;border-color:rgba(109,179,138,.55);margin-top:24px" data-in="up">
+      <div style="width:84px;height:84px;border-radius:50%;background:rgba(109,179,138,.16);border:2px solid var(--green);display:grid;place-items:center;font-size:48px;color:var(--green)">✓</div>
+      <div class="num" style="font-size:110px;color:var(--green)">94 %</div>
+      <div class="p" style="font-size:36px">av ledere rangerer KI-kode som bedre enn menneskeskrevet — <b>ved review</b></div>
+    </div>
+    <div id="s3-rule" style="height:2px;background:linear-gradient(90deg,transparent,rgba(217,105,90,.6),transparent);margin:6px 0"></div>
+    <div class="row" style="gap:44px">
+      <div id="s3-r1" class="card" style="flex:1;border-color:rgba(217,105,90,.5)"><div class="num" style="font-size:110px;color:var(--red)">78 %</div><div class="p" style="font-size:31px;margin-top:10px">flere produksjonshendelser etter at KI-koden shippes</div></div>
+      <div id="s3-r2" class="card" style="flex:1;border-color:rgba(217,105,90,.5)"><div class="num" style="font-size:110px;color:var(--red)">82 %</div><div class="p" style="font-size:31px;margin-top:10px">minst én produksjonsfeil fra KI-kode siste halvår</div></div>
+      <div id="s3-r3" class="card" style="flex:1;border-color:rgba(217,105,90,.5)"><div class="num" style="font-size:110px;color:var(--red)">74 %</div><div class="p" style="font-size:31px;margin-top:10px">sier minst en fjerdedel av KI-koden må omarbeides</div></div>
+    </div>
+  </div>
+  <div class="src" data-in="fade">Kilde: New Relic, State of AI Coding 2026</div>
+</section>
+
+<!-- 04 · DOKUMENTASJONEN -->
+<section id="s4" class="scene clip" data-start="23" data-duration="8" data-track-index="2" data-title="Spec'er henger ikke med">
+  <div class="sc" style="gap:26px">
+    <div class="kicker" data-in="fade">Dokumentasjonen var død før KI kom</div>
+    <div class="t" data-in="up">Spec'er henger ikke med. <em>De gjorde det aldri.</em></div>
+    <div style="position:relative;width:1620px;height:520px;margin-top:20px">
+      <svg class="w" viewBox="0 0 1620 520" width="1620" height="520">
+        <defs><linearGradient id="gapg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9695A" stop-opacity="0"/><stop offset="1" stop-color="#D9695A" stop-opacity=".32"/></linearGradient></defs>
+        <line x1="40" y1="460" x2="1580" y2="460" style="stroke:rgba(236,231,219,.18);stroke-width:2"/>
+        <path id="s4-gap" d="M40 430 C 500 380, 1000 200, 1560 60 L 1560 400 C 1000 415, 500 425, 40 430 Z" style="fill:url(#gapg);stroke:none"/>
+        <path id="s4-code" class="draw" pathLength="1" d="M40 430 C 500 380, 1000 200, 1560 60" style="stroke:#E9C987;stroke-width:4"/>
+        <path id="s4-spec" class="draw" pathLength="1" d="M40 430 C 500 425, 1000 415, 1560 400" style="stroke:#6A9BC9;stroke-width:4"/>
+      </svg>
+      <div id="s4-lc" class="chip" style="position:absolute;left:1360px;top:6px;color:var(--gold-l);border-color:rgba(212,169,92,.5)">Kode</div>
+      <div id="s4-ls" class="chip" style="position:absolute;left:1360px;top:340px;color:var(--blue);border-color:rgba(106,155,201,.5)">Spec</div>
+      <div id="s4-lg" class="p" style="position:absolute;left:1060px;top:240px;font-style:italic;color:#E8A094;font-size:40px">gapet</div>
+      <div class="chip" style="position:absolute;left:40px;top:478px">Måned <span id="s4-m" style="color:var(--text);margin-left:6px">0</span></div>
+    </div>
+    <div class="p" style="font-size:34px" data-in="up">Utviklere vet at spec'ene er utdaterte — <b>og bruker dem likevel</b>, fordi alternativet er ingenting.</div>
+  </div>
+  <div class="src" data-in="fade">Kilder: Fraunhofer IESE, Software Architecture Documentation Survey · Document360, Documentation Drift</div>
+</section>
+
+<!-- 05 · VERKTØY -->
+<section id="s5" class="scene clip" data-start="31" data-duration="8" data-track-index="1" data-title="Alle jobber i sitt eget verktøy">
+  <div class="sc" style="gap:22px">
+    <div class="kicker" data-in="fade">Alle jobber i sitt eget verktøy</div>
+    <div class="t" style="font-size:84px" data-in="up">7,4 verktøy. 6–15 timer i uka tapt. <em>Ingen felles sannhet.</em></div>
+    <div style="position:relative;width:1620px;height:440px">
+      <svg class="w" viewBox="0 0 1620 440" width="1620" height="440">
+        <line class="brk draw" pathLength="1" x1="230" y1="110" x2="560" y2="200" style="stroke:rgba(236,231,219,.5);stroke-dasharray:1"/>
+        <line class="brk draw" pathLength="1" x1="560" y1="200" x2="880" y2="90" style="stroke:rgba(236,231,219,.5)"/>
+        <line class="brk draw" pathLength="1" x1="880" y1="90" x2="1220" y2="230" style="stroke:rgba(236,231,219,.5)"/>
+        <line class="brk draw" pathLength="1" x1="1220" y1="230" x2="1450" y2="100" style="stroke:rgba(236,231,219,.5)"/>
+        <line class="brk draw" pathLength="1" x1="380" y1="350" x2="740" y2="380" style="stroke:rgba(236,231,219,.5)"/>
+        <line class="brk draw" pathLength="1" x1="1060" y1="370" x2="1380" y2="340" style="stroke:rgba(236,231,219,.5)"/>
+      </svg>
+      <div class="tool chip" style="position:absolute;left:130px;top:80px">◇ Design</div>
+      <div class="tool chip" style="position:absolute;left:480px;top:170px">☰ Krav</div>
+      <div class="tool chip" style="position:absolute;left:790px;top:60px">▦ Oppgaver</div>
+      <div class="tool chip" style="position:absolute;left:1140px;top:200px">{ } Kode</div>
+      <div class="tool chip" style="position:absolute;left:1370px;top:70px">✎ Wiki</div>
+      <div class="tool chip" style="position:absolute;left:280px;top:320px">◌ Chat</div>
+      <div class="tool chip" style="position:absolute;left:660px;top:350px">✦ KI-agent</div>
+      <div class="tool chip" style="position:absolute;left:1000px;top:340px">✓ Test</div>
+      <div class="x" style="position:absolute;left:383px;top:142px;color:var(--red);font-size:30px">✕</div>
+      <div class="x" style="position:absolute;left:1035px;top:148px;color:var(--red);font-size:30px">✕</div>
+      <div class="x" style="position:absolute;left:548px;top:350px;color:var(--red);font-size:30px">✕</div>
+      <div class="x" style="position:absolute;left:1212px;top:340px;color:var(--red);font-size:30px">✕</div>
+    </div>
+    <div class="row" style="gap:28px;flex-wrap:wrap">
+      <span class="chip" data-in="up"><b style="color:var(--gold-l)">75 %</b>&nbsp; mister 6–15 timer i uka</span>
+      <span class="chip" data-in="up"><b style="color:var(--gold-l)">55 %</b>&nbsp; stoler ikke på dataene</span>
+      <span class="chip" data-in="up"><b style="color:var(--gold-l)">94 %</b>&nbsp; er misfornøyd med verktøystakken</span>
+    </div>
+  </div>
+  <div class="src" data-in="fade">Kilde: DevOps.com, Tool Sprawl Saps Developer Productivity</div>
+</section>
+
+<!-- 06 · KONSULENTEN GÅR -->
+<section id="s6" class="scene clip" data-start="39" data-duration="8" data-track-index="2" data-title="Konsulenten går">
+  <div class="sc" style="gap:24px">
+    <div class="kicker" data-in="fade">Konsulenten går. Kunnskapen går med.</div>
+    <div class="t" style="font-size:76px;max-width:1500px" data-in="up">Når leveransen er over, er det <em>ingen som kan den lenger.</em></div>
+    <div style="position:relative;height:520px;margin-top:10px">
+      <div id="s6-bld" style="position:absolute;left:0;top:40px;width:560px;height:440px;border-radius:10px;background:#1A1F27;border:1.5px solid var(--line);padding:36px 40px;font-family:var(--mono);font-size:21px;line-height:1.75;color:#4E535C;overflow:hidden" data-in="up">
+        if (sak.status == 3 &amp;&amp; !flagg) {<br>&nbsp;&nbsp;oppdater(sak, x2);<br>}<br>// TODO: hvorfor?<br>kjørJobb("nattlig_17");<br>var r = hent(k, true, 0);<br>if (r.kode == 42) return;<br>// ikke rør
+      </div>
+      <div class="person" id="s6-b" style="left:640px;top:250px" data-in="up"><i></i><b></b><span>forvaltningen</span></div>
+      <div class="person" id="s6-a" style="left:1060px;top:250px"><i style="background:#3A4250"></i><b style="background:#3A4250"></b>
+        <div id="s6-orb" style="position:absolute;left:84px;top:96px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,#F3D79E,#D4A95C 55%,rgba(212,169,92,0) 72%)"></div>
+        <span>konsulenten</span></div>
+      <div style="position:absolute;left:1260px;top:30px;width:400px;display:flex;flex-direction:column;gap:22px">
+        <div class="p" style="font-size:31px" data-in="right">Systemet blir levert, dokumentert og signert.</div>
+        <div class="p" style="font-size:31px" data-in="right">Forvaltningen overtar koden — <b>ikke beslutningene.</b></div>
+        <div class="p" style="font-size:31px" data-in="right"><b style="color:var(--gold-l)">Hvorfor</b> det ble slik, finnes bare hos dem som er borte.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · KONVERGENS -->
+<section id="s7" class="scene clip" data-start="47" data-duration="8" data-track-index="1" data-title="Mangelen på felles sannhet">
+  <div class="sc" style="gap:20px">
+    <div class="kicker" data-in="fade">Tre krefter</div>
+    <div class="t" style="font-size:80px">KI er ikke problemet. <span id="s7-gold">Mangelen på felles sannhet er problemet.</span></div>
+    <div style="position:relative;height:600px">
+      <svg class="w" viewBox="0 0 1620 600" width="1620" height="600">
+        <path id="s7-a1" class="draw" pathLength="1" d="M80 80 C 400 120, 640 220, 810 330" style="stroke:#D9695A;stroke-width:5"/>
+        <path id="s7-a2" class="draw" pathLength="1" d="M810 590 C 800 520, 805 420, 810 330" style="stroke:#D9B648;stroke-width:5"/>
+        <path id="s7-a3" class="draw" pathLength="1" d="M1540 80 C 1220 120, 980 220, 810 330" style="stroke:#6A9BC9;stroke-width:5"/>
+      </svg>
+      <div id="s7-core" style="position:absolute;left:810px;top:330px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,#F3D79E 0 22%,rgba(212,169,92,.45) 40%,rgba(212,169,92,0) 70%)"></div>
+      <div class="p" style="position:absolute;left:40px;top:215px;width:430px;font-size:31px;color:#E8A094" data-in="left">1 · KI skriver koden raskere enn vi dokumenterer den</div>
+      <div class="p" style="position:absolute;left:1150px;top:215px;width:430px;font-size:31px;color:#9DBFE0;text-align:right" data-in="right">2 · Verktøyene splitter opp informasjonen i stedet for å samle den</div>
+      <div class="p" style="position:absolute;left:860px;top:470px;width:560px;font-size:31px;color:#E6CF86" data-in="up">3 · De som vet hvorfor noe ble bygd, er ikke der lenger</div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · OVERGANG -->
+<section id="s8" class="scene clip" data-start="55" data-duration="4" data-track-index="2" data-title="Så. Hva gjør vi?">
+  <div class="sc" style="justify-content:center;align-items:center;gap:40px">
+    <div class="t" style="font-size:170px" data-in="up">Så. Hva gjør vi?</div>
+    <div id="s8-line" style="width:520px;height:2px;background:var(--gold);transform-origin:center"></div>
+  </div>
+</section>
+
+<!-- 09 · GREENFIELD -->
+<section id="s9" class="scene clip" data-start="59" data-duration="9" data-track-index="1" data-title="Greenfield">
+  <div class="sc" style="gap:20px">
+    <div class="kicker" data-in="fade">Scenario 1 · Vi starter noe nytt</div>
+    <div class="t" style="font-size:84px" data-in="up">Greenfield — <em>vi starter fra blanke ark.</em></div>
+    <div style="position:relative;height:560px">
+      <div style="position:absolute;left:0;top:300px;width:600px;height:22px;border-radius:11px;background:#232A35" data-in="fade"></div>
+      <div class="person" style="left:20px;top:80px;transform:scale(.8)" data-in="up"><i></i><b></b><span>fagansvarlig</span></div>
+      <div class="person" style="left:240px;top:60px;transform:scale(.8)" data-in="up"><i></i><b></b><span>PM</span></div>
+      <div class="person" style="left:460px;top:80px;transform:scale(.8)" data-in="up"><i></i><b></b><span>designer</span></div>
+      <svg class="w" viewBox="0 0 1620 560" width="1620" height="560">
+        <path class="draw g9" pathLength="1" d="M760 140 H 900" style="stroke:#D4A95C"/>
+        <path class="draw g9" pathLength="1" d="M1000 175 V 260 H 900 V 320" style="stroke:#D4A95C"/>
+        <path class="draw g9" pathLength="1" d="M1000 175 V 260 H 1100 V 320" style="stroke:#D4A95C"/>
+      </svg>
+      <div class="node n9" style="left:690px;top:140px;width:150px;height:70px;margin:-35px 0 0 -75px;font-size:26px">Idé</div>
+      <div class="node n9" style="left:1000px;top:140px;width:200px;height:70px;margin:-35px 0 0 -100px;font-size:26px">Søknad</div>
+      <div class="node n9" style="left:900px;top:355px;width:180px;height:70px;margin:-35px 0 0 -90px;font-size:26px">Vurdering</div>
+      <div class="node n9" style="left:1100px;top:355px;width:180px;height:70px;margin:-35px 0 0 -90px;font-size:26px">Vedtak</div>
+      <div id="s9-proto" style="position:absolute;left:1260px;top:60px;width:340px;height:440px;border-radius:18px;background:#F2EEE5;padding:26px;display:flex;flex-direction:column;gap:16px">
+        <div style="height:22px;width:60%;border-radius:6px;background:#14365E"></div>
+        <div style="height:12px;width:85%;border-radius:6px;background:#C9C3B6"></div>
+        <div style="height:52px;border-radius:10px;border:2px solid #D3CCBD;background:#fff"></div>
+        <div style="height:52px;border-radius:10px;border:2px solid #D3CCBD;background:#fff"></div>
+        <div style="height:52px;width:60%;border-radius:10px;background:#1F5FAE"></div>
+        <div style="margin-top:auto;font-family:var(--mono);font-size:16px;color:#6A6458">klikkbar prototyp</div>
+      </div>
+    </div>
+    <div class="p" style="font-size:36px" data-in="up"><b>Én spec alle har signert. Én prototyp alle har klikket gjennom.</b> Laget samtidig, i samme rom.</div>
+  </div>
+</section>
+
+<!-- 10 · BROWNFIELD -->
+<section id="s10" class="scene clip" data-start="68" data-duration="10" data-track-index="2" data-title="Brownfield">
+  <div class="sc" style="gap:20px">
+    <div class="kicker" data-in="fade">Scenario 2 · Vi har et eksisterende system</div>
+    <div class="t" style="font-size:84px" data-in="up">Brownfield — <em>vi overtar noe som allerede er bygd.</em></div>
+    <div style="position:relative;height:540px">
+      <div class="pile chip" style="position:absolute;left:20px;top:40px;transform:rotate(-8deg)">krav_2019.docx</div>
+      <div class="pile chip" style="position:absolute;left:160px;top:140px;transform:rotate(6deg)">repo/legacy</div>
+      <div class="pile chip" style="position:absolute;left:30px;top:240px;transform:rotate(-4deg)">SaksService.cs</div>
+      <div class="pile chip" style="position:absolute;left:210px;top:330px;transform:rotate(9deg)">wiki/gammel</div>
+      <div class="pile chip" style="position:absolute;left:40px;top:430px;transform:rotate(-10deg)">vedlegg_v3.pdf</div>
+      <div id="s10-arrow" style="position:absolute;left:470px;top:250px;font-size:64px;color:var(--gold)">→</div>
+      <div id="s10-studio" style="position:absolute;left:560px;top:205px;width:200px;height:120px;border-radius:20px;border:2px solid var(--gold);background:var(--gold-dim);display:grid;place-items:center;font-size:36px;font-style:italic;color:var(--gold-l)">spesifik</div>
+      <svg class="w" viewBox="0 0 1620 540" width="1620" height="540">
+        <path class="draw g10" pathLength="1" d="M1015 120 H 1105" style="stroke:rgba(236,231,219,.35)"/>
+        <path class="draw g10" pathLength="1" d="M1355 120 H 1445" style="stroke:rgba(236,231,219,.35)"/>
+        <path class="draw g10" pathLength="1" d="M1230 162 V 300" style="stroke:rgba(236,231,219,.35)"/>
+        <path class="draw g10" pathLength="1" d="M1105 342 H 1015" style="stroke:rgba(236,231,219,.35)"/>
+      </svg>
+      <div class="node n10" style="left:890px;top:120px;border-color:var(--green)">Logg inn</div>
+      <div class="tag t10" style="left:890px;top:172px">fra fil Auth.cs:41</div>
+      <div class="node n10" style="left:1230px;top:120px;border-color:var(--green)">Søknad</div>
+      <div class="tag t10" style="left:1230px;top:172px">fra dok §3.2</div>
+      <div class="node n10" style="left:1530px;top:120px;width:170px;margin-left:-85px;border-color:var(--red)">Varsel</div>
+      <div class="tag t10" style="left:1530px;top:172px">bare i spec</div>
+      <div class="node n10" style="left:1230px;top:342px;border-color:var(--yellow)">Vurdering</div>
+      <div class="tag t10" style="left:1230px;top:394px">bare i kode · Sak.cs:212</div>
+      <div class="node n10" style="left:890px;top:342px;border-color:var(--green)">Vedtak</div>
+      <div class="tag t10" style="left:890px;top:394px">fra fil Vedtak.cs:88</div>
+      <div class="row" style="position:absolute;left:770px;top:470px;gap:18px">
+        <span class="chip" data-in="up"><span class="dot" style="background:var(--green)"></span>spec + kode</span>
+        <span class="chip" data-in="up"><span class="dot" style="background:var(--yellow)"></span>bare kode</span>
+        <span class="chip" data-in="up"><span class="dot" style="background:var(--red)"></span>bare spec</span>
+      </div>
+    </div>
+    <div class="p" style="font-size:36px" data-in="up">Innen én workshop: <b>et levende kart over et system ingen trodde var mulig å forstå.</b></div>
+  </div>
+</section>
+
+<!-- 11 · UNDER UTVIKLING -->
+<section id="s11" class="scene clip" data-start="78" data-duration="9" data-track-index="1" data-title="Under utvikling">
+  <div class="sc" style="gap:20px">
+    <div class="kicker" data-in="fade">Scenario 3 · Vi er midt i utvikling</div>
+    <div class="t" style="font-size:80px" data-in="up">Under utvikling — <em>spec, kode og forståelse i takt.</em></div>
+    <div style="position:relative;height:560px">
+      <div id="s11-hub" style="position:absolute;left:810px;top:230px;width:300px;height:140px;margin:-70px 0 0 -150px;border-radius:24px;border:2px solid var(--gold);background:var(--gold-dim);display:grid;place-items:center;font-size:44px;font-style:italic;color:var(--gold-l)">spesifik</div>
+      <div class="chip a11" style="position:absolute;left:250px;top:70px">Kode → inn</div>
+      <div class="chip a11" style="position:absolute;left:1190px;top:70px">Spec ⇄ inn og ut</div>
+      <div class="chip a11" style="position:absolute;left:250px;top:350px">Oppgaver ← ut</div>
+      <div class="chip a11" style="position:absolute;left:1190px;top:350px">Video ← ut</div>
+      <svg class="w" viewBox="0 0 1620 560" width="1620" height="560">
+        <path class="draw p11" pathLength="1" d="M520 100 C 600 110, 640 170, 660 200" style="stroke:#D4A95C"/>
+        <path class="draw p11" pathLength="1" d="M1180 100 C 1080 110, 1000 170, 960 200" style="stroke:#D4A95C"/>
+        <path class="draw p11" pathLength="1" d="M660 260 C 620 330, 590 370, 560 380" style="stroke:#D4A95C"/>
+        <path class="draw p11" pathLength="1" d="M960 260 C 1020 330, 1100 370, 1180 380" style="stroke:#D4A95C"/>
+        <line x1="140" y1="500" x2="1480" y2="500" style="stroke:rgba(236,231,219,.18);stroke-width:2"/>
+      </svg>
+      <div class="tag" style="left:200px;top:516px">sprint 1</div><div class="tag" style="left:520px;top:516px">sprint 2</div><div class="tag" style="left:840px;top:516px">sprint 3</div><div class="tag" style="left:1160px;top:516px">sprint 4</div><div class="tag" style="left:1440px;top:516px">…</div>
+      <div id="s11-mk" style="position:absolute;left:192px;top:492px;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 18px rgba(212,169,92,.7)"></div>
+    </div>
+    <div class="p" style="font-size:34px" data-in="up">Endringer slår gjennom i prosess, spec og oppgaver — og videoene spilles inn på nytt. <b>Alle ser samme virkelighet, samme dag.</b></div>
+  </div>
+</section>
+
+<!-- 12 · BONUS -->
+<section id="s12" class="scene clip" data-start="87" data-duration="6" data-track-index="2" data-title="Og alt annet også">
+  <div class="sc" style="justify-content:center;gap:50px">
+    <div class="kicker" data-in="fade">Og en bonus</div>
+    <div class="t" style="font-size:80px" data-in="up">Det løser også mye annet.</div>
+    <div style="position:relative;height:150px">
+      <div id="s12-dot" style="position:absolute;left:800px;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--gold);box-shadow:0 0 24px rgba(212,169,92,.8)"></div>
+      <div class="row" style="position:absolute;left:0;top:60px;gap:22px">
+        <span class="chip" data-in="up">multi-team</span><span class="chip" data-in="up">EU AI Act</span><span class="chip" data-in="up">GDPR</span><span class="chip" data-in="up">NSM</span><span class="chip" data-in="up">forvaltning</span><span class="chip" data-in="up">drift</span>
+      </div>
+    </div>
+    <div class="p" style="font-style:italic" data-in="fade">Det tar vi i en annen samtale. Spør oss.</div>
+  </div>
+</section>
+
+<!-- 13 · ÉN SANNHET -->
+<section id="s13" class="scene clip" data-start="93" data-duration="7" data-track-index="1" data-title="Én felles kilde">
+  <div class="sc" style="justify-content:center;gap:70px">
+    <div class="t" style="font-size:110px" data-in="up">Én felles kilde. <em>Hele veien.</em></div>
+    <div style="position:relative;height:120px">
+      <div id="s13-line" style="position:absolute;left:0;right:0;top:20px;height:3px;background:var(--gold);transform-origin:left center"></div>
+      <div class="m13" style="position:absolute;left:0;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold)"></div><div class="tag m13" style="left:12px;top:56px;font-size:24px;transform:none">Workshop</div>
+      <div class="m13" style="position:absolute;left:395px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold)"></div><div class="tag m13" style="left:407px;top:56px;font-size:24px">Bygg</div>
+      <div class="m13" style="position:absolute;left:798px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold)"></div><div class="tag m13" style="left:810px;top:56px;font-size:24px">Test</div>
+      <div class="m13" style="position:absolute;left:1201px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold)"></div><div class="tag m13" style="left:1213px;top:56px;font-size:24px">Levering</div>
+      <div class="m13" style="position:absolute;right:0;top:10px;width:24px;height:24px;border-radius:50%;background:var(--gold)"></div><div class="tag m13" style="left:1608px;top:56px;font-size:24px;transform:translateX(-100%)">Forvaltning</div>
+    </div>
+    <div class="p" style="font-size:42px" data-in="up">Samme artefakt. Samme sannhet. <b>Det er det spesifik er.</b></div>
+  </div>
+</section>
+
+<!-- 14 · CTA -->
+<section id="s14" class="scene clip" data-start="100" data-duration="8" data-track-index="2" data-title="La oss tegne deres system sammen">
+  <div class="glow" style="left:1100px;top:200px;width:900px;height:900px"></div>
+  <div id="s14-c" class="sc" style="justify-content:center;gap:40px">
+    <div class="t" style="font-size:110px" data-in="up">La oss tegne <em>deres system</em> sammen.</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="p" data-in="left">— 90 minutters uforpliktende skisseøkt</div>
+      <div class="p" data-in="left">— Vi importerer ett av systemene deres</div>
+      <div class="p" data-in="left">— Dere ser prosessdiagrammet bygges opp live</div>
+      <div class="p" data-in="left">— Dere ser selv om det gir mening</div>
+    </div>
+    <a id="s14-cta" href="mailto:mikael.ortenheim@experis.no?subject=Skisse%C3%B8kt%20med%20spesifik" target="_top" style="align-self:flex-start;display:inline-flex;align-items:center;gap:18px;padding:24px 44px;border-radius:999px;border:2px solid var(--gold);background:var(--gold-dim);color:var(--gold-l);text-decoration:none;font-family:var(--mono);font-size:30px;letter-spacing:.04em" data-in="pop">mikael.ortenheim@experis.no →</a>
+  </div>
+</section>
+
+</div>
+
+<!-- player -->
+<button id="big" aria-label="Spill av"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></button>
+<div id="ui" role="group" aria-label="Avspilling">
+  <div id="bar" aria-label="Tidslinje"><div class="tr"></div><div class="fi" id="fi"></div></div>
+  <div id="ctl">
+    <button id="b-restart" aria-label="Start på nytt" title="Start på nytt (Home)"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+    <button id="b-prev" aria-label="Forrige steg" title="Forrige steg (←)"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button id="b-play" aria-label="Pause" title="Spill / pause (mellomrom)"><svg viewBox="0 0 24 24" id="i-play"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <button id="b-next" aria-label="Neste steg" title="Neste steg (→)"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <div id="lab"></div>
+    <div id="tm">0:00 / 1:48</div>
+    <button id="b-fs" aria-label="Fullskjerm" title="Fullskjerm (F)"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg></button>
+  </div>
+</div>
+
+<script>
+/* ═════ Composition timeline (HyperFrames contract: synchronous, deterministic, paused) ═════ */
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({ paused: true });
+const SC = Array.from(document.querySelectorAll("#root section.scene"));
+const B = id => parseFloat(document.getElementById(id).dataset.start);
+const EASES = ["power3.out", "expo.out", "back.out(1.5)", "power2.out", "circ.out", "sine.out"];
+const FROM = { up:{y:44,opacity:0}, left:{x:-60,opacity:0}, right:{x:60,opacity:0}, pop:{scale:.7,opacity:0}, fade:{opacity:0} };
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646);
+
+SC.forEach((scene, k) => {
+  const base = parseFloat(scene.dataset.start);
+  if (k > 0) {
+    const kind = k % 3;
+    if (kind === 0) tl.fromTo(scene, {opacity:0, y:36}, {opacity:1, y:0, duration:.7, ease:"power2.out"}, base);
+    if (kind === 1) tl.fromTo(scene, {opacity:0, filter:"blur(14px)"}, {opacity:1, filter:"blur(0px)", duration:.7, ease:"sine.out"}, base);
+    if (kind === 2) tl.fromTo(scene, {clipPath:"inset(0% 0% 0% 100%)"}, {clipPath:"inset(0% 0% 0% 0%)", duration:.7, ease:"power3.inOut"}, base);
+  }
+  const items = scene.querySelectorAll("[data-in]");
+  const step = Math.min(.16, 2.6 / Math.max(items.length, 1));
+  items.forEach((el, i) => tl.from(el, Object.assign({}, FROM[el.dataset.in] || FROM.fade, {duration:.6, ease:EASES[i % EASES.length]}), base + .5 + i * step));
+});
+
+const count = (sel, to, at, dur, dec) => {
+  const el = document.querySelector(sel), o = {v:0};
+  tl.fromTo(o, {v:0}, {v:to, duration:dur, ease:"power2.out", onUpdate(){ el.textContent = dec ? o.v.toFixed(1).replace(".", ",") : Math.round(o.v); }}, at);
+};
+
+/* 01 — letters resolve from blur; first words grey, last word sharp gold */
+(() => {
+  const t = document.getElementById("s1-title");
+  ["w1","w2","w3"].forEach(c => { const w = t.querySelector("."+c); w.innerHTML = w.textContent.split("").map(ch => `<span class="ch">${ch === " " ? "&nbsp;" : ch}</span>`).join(""); });
+  t.querySelectorAll(".w1 .ch").forEach(e => { e.style.color = "#6E6B63"; e.style.filter = "blur(2.5px)"; });
+  t.querySelectorAll(".w2 .ch").forEach(e => { e.style.color = "#A8A396"; e.style.filter = "blur(1px)"; });
+  t.querySelectorAll(".w3 .ch").forEach(e => { e.style.color = "#E9C987"; e.style.fontStyle = "italic"; });
+  const b = B("s1");
+  tl.from("#s1-title .ch", {opacity:0, y:24, duration:.55, ease:"power2.out", stagger:.09}, b + .3);
+  tl.from("#s1-sub", {opacity:0, y:20, duration:.8, ease:"power2.out"}, b + 2.6);
+})();
+
+/* 02 — counters + drifting particles */
+(() => {
+  const b = B("s2"), box = document.getElementById("s2-parts");
+  for (let i = 0; i < 46; i++) {
+    const d = document.createElement("div"), s = 3 + rnd() * 5;
+    Object.assign(d.style, {position:"absolute", left:(rnd()*1920)+"px", top:(rnd()*1080)+"px", width:s+"px", height:s+"px", borderRadius:"50%", background:"rgba(212,169,92,"+(.12+rnd()*.25).toFixed(2)+")"});
+    box.appendChild(d);
+    tl.fromTo(d, {x:0, y:0}, {x:(rnd()-.5)*160, y:(rnd()-.5)*120, duration:4.3, ease:"sine.inOut", yoyo:true, repeat:1}, b);
+  }
+  count("#s2-n1", 90, b + 1.2, 1.8); count("#s2-n2", 68, b + 1.45, 1.8); count("#s2-n3", 67, b + 1.7, 1.8);
+})();
+
+/* 03 — the green floor lifts, three red stats pulse in beneath */
+(() => {
+  const b = B("s3");
+  tl.from("#s3-rule", {scaleX:0, opacity:0, duration:.8, ease:"power2.inOut"}, b + 2.6);
+  tl.to("#s3-ok", {y:-10, boxShadow:"0 18px 40px rgba(0,0,0,.45)", duration:.8, ease:"power2.out"}, b + 2.6);
+  ["#s3-r1","#s3-r2","#s3-r3"].forEach((id, i) => {
+    tl.from(id, {opacity:0, y:-40, duration:.6, ease:"power3.out"}, b + 3.2 + i * .55);
+    tl.fromTo(id, {boxShadow:"0 0 0 0 rgba(217,105,90,0)"}, {boxShadow:"0 0 0 12px rgba(217,105,90,.18)", duration:.45, yoyo:true, repeat:1, ease:"sine.inOut"}, b + 3.8 + i * .55);
+  });
+})();
+
+/* 04 — code climbs, spec stays flat, the gap fills */
+(() => {
+  const b = B("s4");
+  tl.fromTo("#s4-code", {strokeDashoffset:1}, {strokeDashoffset:0, duration:3.2, ease:"power1.inOut"}, b + 1.2);
+  tl.fromTo("#s4-spec", {strokeDashoffset:1}, {strokeDashoffset:0, duration:3.2, ease:"power1.inOut"}, b + 1.2);
+  tl.fromTo("#s4-gap", {opacity:0}, {opacity:1, duration:2.2, ease:"sine.in"}, b + 2.6);
+  tl.from(["#s4-lc","#s4-ls"], {opacity:0, x:-20, duration:.5, stagger:.15}, b + 4.2);
+  tl.from("#s4-lg", {opacity:0, duration:.8}, b + 4.6);
+  count("#s4-m", 24, b + 1.2, 3.2);
+})();
+
+/* 05 — tools float in their own bubbles; links try to connect and break */
+(() => {
+  const b = B("s5");
+  document.querySelectorAll("#s5 .tool").forEach((el, i) => {
+    tl.from(el, {opacity:0, scale:.6, duration:.5, ease:"back.out(1.6)"}, b + .9 + i * .12);
+    tl.to(el, {y: (i % 2 ? 14 : -14), x: (i % 3 - 1) * 10, duration:2.4, ease:"sine.inOut", yoyo:true, repeat:2}, b + 1.6);
+  });
+  document.querySelectorAll("#s5 .brk").forEach((el, i) => tl.fromTo(el, {strokeDashoffset:1}, {strokeDashoffset:.5, duration:.8, ease:"power2.out"}, b + 2.2 + i * .15));
+  document.querySelectorAll("#s5 .x").forEach((el, i) => tl.from(el, {opacity:0, scale:.3, duration:.35, ease:"back.out(2)"}, b + 3.2 + i * .2));
+})();
+
+/* 06 — the consultant walks away with the knowledge */
+(() => {
+  const b = B("s6");
+  tl.from("#s6-a", {opacity:0, y:30, duration:.6}, b + .9);
+  tl.fromTo("#s6-orb", {scale:.85}, {scale:1.12, duration:.7, yoyo:true, repeat:5, ease:"sine.inOut"}, b + 1);
+  tl.to("#s6-a", {x:180, opacity:.25, duration:3.6, ease:"power1.in"}, b + 2.6);
+})();
+
+/* 07 — three forces converge and turn gold */
+(() => {
+  const b = B("s7");
+  ["#s7-a1","#s7-a2","#s7-a3"].forEach((id, i) => tl.fromTo(id, {strokeDashoffset:1}, {strokeDashoffset:0, duration:2, ease:"power2.inOut"}, b + 1.2 + i * .25));
+  tl.fromTo("#s7-core", {scale:0, opacity:0}, {scale:1.4, opacity:1, duration:.9, ease:"expo.out"}, b + 3.6);
+  tl.to(["#s7-a1","#s7-a2","#s7-a3"], {stroke:"#D4A95C", duration:.8}, b + 3.6);
+  tl.to("#s7-gold", {color:"#E9C987", duration:.8}, b + 3.7);
+  tl.fromTo("#s7-core", {boxShadow:"0 0 0 0 rgba(212,169,92,0)"}, {boxShadow:"0 0 80px 20px rgba(212,169,92,.35)", duration:1, yoyo:true, repeat:2, ease:"sine.inOut"}, b + 4.5);
+})();
+
+/* 08 — the question, then a thin gold line */
+tl.fromTo("#s8-line", {scaleX:0}, {scaleX:1, duration:1, ease:"power2.inOut"}, B("s8") + 1.2);
+
+/* 09 — people at the table; the process grows; a prototype appears */
+(() => {
+  const b = B("s9");
+  document.querySelectorAll("#s9 .n9").forEach((el, i) => tl.from(el, {opacity:0, scale:.5, duration:.5, ease:"back.out(1.7)"}, b + 1.8 + i * .55));
+  document.querySelectorAll("#s9 .g9").forEach((el, i) => tl.fromTo(el, {strokeDashoffset:1}, {strokeDashoffset:0, duration:.6}, b + 2.2 + i * .55));
+  tl.from("#s9-proto", {opacity:0, x:60, duration:.9, ease:"power3.out"}, b + 4.4);
+})();
+
+/* 10 — chaos in, structure out, each step tagged with its source */
+(() => {
+  const b = B("s10");
+  document.querySelectorAll("#s10 .pile").forEach((el, i) => {
+    tl.from(el, {opacity:0, x:-40, duration:.5}, b + .8 + i * .12);
+    tl.to(el, {y:(i % 2 ? 12 : -12), rotation:"+=" + (i % 2 ? 4 : -4), duration:2.2, ease:"sine.inOut", yoyo:true, repeat:2}, b + 1.4);
+  });
+  tl.from("#s10-arrow", {opacity:0, x:-30, duration:.5}, b + 1.8);
+  tl.from("#s10-studio", {opacity:0, scale:.7, duration:.6, ease:"back.out(1.6)"}, b + 2.1);
+  document.querySelectorAll("#s10 .n10").forEach((el, i) => tl.from(el, {opacity:0, scale:.5, duration:.45, ease:"back.out(1.7)"}, b + 2.8 + i * .5));
+  document.querySelectorAll("#s10 .t10").forEach((el, i) => tl.from(el, {opacity:0, y:-8, duration:.4}, b + 3.1 + i * .5));
+  document.querySelectorAll("#s10 .g10").forEach((el, i) => tl.fromTo(el, {strokeDashoffset:1}, {strokeDashoffset:0, duration:.5}, b + 3.2 + i * .5));
+})();
+
+/* 11 — the hub pulses in sprint rhythm; a marker walks the sprints */
+(() => {
+  const b = B("s11");
+  tl.from("#s11-hub", {opacity:0, scale:.7, duration:.6, ease:"back.out(1.6)"}, b + .9);
+  document.querySelectorAll("#s11 .a11").forEach((el, i) => tl.from(el, {opacity:0, scale:.7, duration:.45}, b + 1.3 + i * .15));
+  document.querySelectorAll("#s11 .p11").forEach((el, i) => {
+    tl.fromTo(el, {strokeDashoffset:1}, {strokeDashoffset:0, duration:.6}, b + 1.8 + i * .12);
+    tl.fromTo(el, {opacity:1}, {opacity:.35, duration:.5, yoyo:true, repeat:5, ease:"sine.inOut"}, b + 2.6);
+  });
+  tl.fromTo("#s11-hub", {boxShadow:"0 0 0 0 rgba(212,169,92,0)"}, {boxShadow:"0 0 50px 8px rgba(212,169,92,.3)", duration:.5, yoyo:true, repeat:5, ease:"sine.inOut"}, b + 2.6);
+  tl.from("#s11-mk", {opacity:0, duration:.4}, b + 1.6);
+  tl.to("#s11-mk", {x:1250, duration:5.4, ease:"none"}, b + 2.2);
+})();
+
+/* 12 — a gold dot hovers: another conversation */
+tl.from("#s12-dot", {opacity:0, y:20, duration:.6}, B("s12") + 1.4);
+tl.to("#s12-dot", {y:-14, duration:1, yoyo:true, repeat:3, ease:"sine.inOut"}, B("s12") + 2);
+
+/* 13 — one line, five markers */
+(() => {
+  const b = B("s13");
+  tl.fromTo("#s13-line", {scaleX:0}, {scaleX:1, duration:2.4, ease:"power2.inOut"}, b + 1.1);
+  document.querySelectorAll("#s13 .m13").forEach((el, i) => tl.from(el, {opacity:0, scale:.4, duration:.4, ease:"back.out(2)"}, b + 1.2 + Math.floor(i / 2) * .55));
+})();
+
+/* 14 — CTA pulses once; final scene fades to black so the loop restarts cleanly */
+(() => {
+  const b = B("s14");
+  tl.fromTo("#s14-cta", {boxShadow:"0 0 0 0 rgba(212,169,92,0)"}, {boxShadow:"0 0 0 16px rgba(212,169,92,.22)", duration:.6, yoyo:true, repeat:1, ease:"sine.inOut"}, b + 3.4);
+  tl.to("#s14-c, #s14 .glow", {opacity:0, duration:1, ease:"power2.in"}, b + 7);
+})();
+
+window.__timelines["main"] = tl;
+</script>
+
+<script>
+/* ═════ Player: loop, pause, rewind, step through, fullscreen (inactive when HyperFrames renders) ═════ */
+window.addEventListener("load", () => {
+  if (navigator.webdriver && !/[?&]player/.test(location.search)) return;
+  if (window.__hyperframes) return;
+  const root = document.getElementById("root"), tl = window.__timelines.main;
+  const D = parseFloat(root.dataset.duration);
+  const scenes = Array.from(root.querySelectorAll("section.scene"));
+  const starts = scenes.map(s => parseFloat(s.dataset.start));
+  const ui = document.getElementById("ui"), big = document.getElementById("big");
+  const bar = document.getElementById("bar"), fi = document.getElementById("fi");
+  const lab = document.getElementById("lab"), tm = document.getElementById("tm"), ip = document.getElementById("i-play");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ui.classList.add("on");
+
+  scenes.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "st"; b.style.left = (starts[i] / D * 100) + "%";
+    b.title = (i + 1) + ". " + s.dataset.title; b.setAttribute("aria-label", b.title);
+    b.addEventListener("click", e => { e.stopPropagation(); seek(starts[i] + .01); poke(); });
+    bar.appendChild(b);
+  });
+  const ticks = Array.from(bar.querySelectorAll(".st"));
+
+  const fit = () => {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    Object.assign(root.style, {position:"absolute", left:"50%", top:"50%", transform:`translate(-50%,-50%) scale(${s})`});
+  };
+  fit(); addEventListener("resize", fit);
+
+  let t = reduced ? 4.6 : 0, playing = !reduced, visible = true, last = performance.now();
+  const fmt = x => Math.floor(x / 60) + ":" + String(Math.floor(x % 60)).padStart(2, "0");
+  const idx = () => Math.max(0, starts.filter(s => s <= t + .001).length - 1);
+  const clips = Array.from(root.querySelectorAll("[data-start][data-duration]")).filter(c => c !== root);
+
+  function render() {
+    tl.seek(t, false);
+    clips.forEach(c => { const s = +c.dataset.start, d = +c.dataset.duration; c.style.display = (t >= s && t < s + d) ? "" : "none"; });
+    const i = idx();
+    fi.style.width = (t / D * 100) + "%";
+    ticks.forEach((b, j) => { b.classList.toggle("done", j < i); b.classList.toggle("cur", j === i); });
+    lab.innerHTML = `<b>${String(i + 1).padStart(2, "0")} / ${scenes.length}</b>&nbsp; ${scenes[i].dataset.title}`;
+    tm.textContent = fmt(t) + " / " + fmt(D);
+    ip.innerHTML = playing ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 4l14 8-14 8z"/>';
+    document.getElementById("b-play").setAttribute("aria-label", playing ? "Pause" : "Spill av");
+    big.classList.toggle("on", !playing);
+    if (!playing) ui.classList.remove("hide");
+  }
+  function frame(now) {
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (playing && visible) { t += dt; if (t >= D) t = 0; }   /* loop */
+    render(); requestAnimationFrame(frame);
+  }
+  function seek(x) { t = Math.max(0, Math.min(D - .001, x)); render(); }
+  function toggle() { playing = !playing; poke(); }
+  function step(d) {
+    const i = idx();
+    if (d < 0 && t - starts[i] > 1.2) return seek(starts[i] + .01);
+    seek(starts[(i + d + scenes.length) % scenes.length] + .01);
+  }
+  function fs() {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  }
+
+  document.getElementById("b-play").onclick = e => { e.stopPropagation(); toggle(); };
+  document.getElementById("b-prev").onclick = e => { e.stopPropagation(); step(-1); poke(); };
+  document.getElementById("b-next").onclick = e => { e.stopPropagation(); step(1); poke(); };
+  document.getElementById("b-restart").onclick = e => { e.stopPropagation(); seek(0); playing = true; poke(); };
+  document.getElementById("b-fs").onclick = e => { e.stopPropagation(); fs(); };
+  big.onclick = e => { e.stopPropagation(); playing = true; poke(); };
+  root.addEventListener("click", e => { if (!e.target.closest("a")) toggle(); });
+
+  let drag = false;
+  const scrub = e => { const r = bar.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * D); };
+  bar.addEventListener("pointerdown", e => { if (e.target.classList.contains("st")) return; drag = true; bar.setPointerCapture(e.pointerId); scrub(e); });
+  bar.addEventListener("pointermove", e => { if (drag) scrub(e); });
+  bar.addEventListener("pointerup", () => { drag = false; });
+
+  addEventListener("keydown", e => {
+    if (e.code === "Space" || e.key === "k") { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "Home") seek(0);
+    else if (e.key === "f" || e.key === "F") fs();
+    else return;
+    poke();
+  });
+
+  let idle;
+  function poke() { ui.classList.remove("hide"); clearTimeout(idle); idle = setTimeout(() => { if (playing) ui.classList.add("hide"); }, 2600); }
+  addEventListener("pointermove", poke); addEventListener("touchstart", poke, {passive:true});
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(root);
+  poke(); requestAnimationFrame(frame);
+});
+</script>
+</body>
+</html>

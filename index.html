@@ -23,69 +23,15 @@ body{font-family:var(--serif);font-size:21px;line-height:1.55;font-weight:500}
 a{color:inherit}
 ::selection{background:var(--gold);color:var(--bg)}
 
-/* ── Hero ─────────────────────────────────────────────────────────── */
-.hero{position:relative;height:70vh;height:70svh;min-height:380px;overflow:hidden;container-type:size}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(212,169,92,.07),transparent 70%)}
-.stage{position:absolute;left:50%;top:46%;width:0;height:0}
-.frag,.node,.link,.word{position:absolute;left:0;top:0}
-
-/* chaos fragments — positions come from CSS custom properties set per element */
-.frag{opacity:0;will-change:transform,opacity;
-  animation:frag 10s infinite;animation-delay:var(--d,0s)}
-.frag.bar{height:2px;border-radius:2px;background:var(--text)}
-.frag.box{width:14px;height:10px;border:1px solid var(--text);border-radius:2px}
-.frag.glyph{font-family:var(--mono);font-size:13px;color:var(--text);white-space:nowrap;line-height:1}
-@keyframes frag{
-  0%   {transform:translate(var(--ax),var(--ay)) rotate(var(--ar));opacity:0;animation-timing-function:ease-in-out}
-  6%   {opacity:var(--o)}
-  16%  {transform:translate(var(--bx),var(--by)) rotate(var(--br));animation-timing-function:ease-in-out}
-  28%  {transform:translate(var(--cx),var(--cy)) rotate(var(--cr));opacity:var(--o);animation-timing-function:cubic-bezier(.55,0,.75,.35)}
-  42%  {transform:translate(var(--tx),var(--ty)) rotate(0deg) scale(.9);opacity:var(--o);animation-timing-function:cubic-bezier(.7,0,1,.6)}
-  46%  {transform:translate(var(--nx),var(--ny)) rotate(0deg) scale(.15);opacity:0}
-  100% {transform:translate(var(--nx),var(--ny)) scale(.15);opacity:0}
-}
-
-/* the structure that emerges: three nodes joined by gold links */
-.node{--s:clamp(34px,6.5cqw,72px);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border:1.5px solid var(--gold);border-radius:50%;background:radial-gradient(circle,rgba(212,169,92,.28) 0 26%,rgba(212,169,92,.05) 27% 100%);
-  opacity:0;animation:node 10s infinite}
-.node.n1{transform:translateX(calc(-1 * var(--gap)))} .node.n3{transform:translateX(var(--gap))}
-.stage{--gap:clamp(96px,22cqw,300px)}
-@keyframes node{
-  0%,43%{opacity:0;scale:.55}
-  47%   {opacity:1;scale:1.1}
-  50%   {scale:1}
-  96%   {opacity:1;scale:1}
-  100%  {opacity:0;scale:1}
-}
-.link{height:1.5px;background:var(--gold);transform-origin:left center;top:-.75px;opacity:0;
-  width:calc(var(--gap) - clamp(34px,6.5cqw,72px));animation:link 10s infinite}
-.link.l1{left:calc(-1 * var(--gap) + clamp(34px,6.5cqw,72px) / 2)}
-.link.l2{left:calc(clamp(34px,6.5cqw,72px) / 2);animation-delay:.25s}
-@keyframes link{
-  0%,48%{opacity:1;transform:scaleX(0)}
-  55%   {transform:scaleX(1)}
-  96%   {opacity:1;transform:scaleX(1)}
-  100%  {opacity:0;transform:scaleX(1)}
-}
-.word{width:max-content;transform:translateX(-50%);top:calc(clamp(34px,6.5cqw,72px) / 2 + clamp(22px,4cqh,44px));
-  font-family:var(--serif);font-style:italic;font-weight:500;color:var(--gold);
-  font-size:clamp(40px,7.5cqw,92px);line-height:1;letter-spacing:.01em;opacity:0;animation:word 10s infinite}
-@keyframes word{
-  0%,54%{opacity:0;filter:blur(6px);translate:0 10px}
-  62%   {opacity:1;filter:blur(0);translate:0 0}
-  96%   {opacity:1}
-  100%  {opacity:0}
-}
-@media (prefers-reduced-motion: reduce){
-  .frag{display:none}
-  .node,.link,.word{animation:none;opacity:1;scale:1;filter:none;translate:0 0}
-  .link{transform:scaleX(1)}
-}
+/* ── Hero: the film (HyperFrames composition in its own file) ───── */
+.hero{padding:clamp(16px,3vw,40px) clamp(0px,3vw,40px) 8px}
+.film{position:relative;width:100%;max-width:1280px;margin:0 auto;aspect-ratio:16/9;max-height:78svh;
+  border:1px solid var(--line);border-radius:clamp(0px,1.2vw,14px);overflow:hidden;background:#0E1116}
+.film iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+@media (max-width:600px){.film{border-left:0;border-right:0;border-radius:0}}
 
 /* ── Intro under hero ─────────────────────────────────────────────── */
-.intro{display:flex;flex-direction:column;align-items:center;gap:26px;padding:4px 24px 56px;text-align:center}
+.intro{display:flex;flex-direction:column;align-items:center;gap:26px;padding:36px 24px 56px;text-align:center}
 .intro h1{font-weight:500;font-size:clamp(26px,3.6vw,40px);line-height:1.2;letter-spacing:-.005em;max-width:20em}
 .cta{display:inline-flex;align-items:center;gap:12px;padding:15px 28px;border:1px solid var(--gold);border-radius:999px;
   font-family:var(--mono);font-size:14px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--gold);
@@ -113,7 +59,6 @@ footer a{color:var(--muted);text-decoration:none}
 footer a:hover{color:var(--gold)}
 @media (max-width:600px){
   body{font-size:19px}
-  .hero{height:62vh;height:62svh;min-height:340px}
   section{padding:44px 0}
   ol.points li{grid-template-columns:34px 1fr}
   .contact{grid-template-columns:1fr}
@@ -122,11 +67,9 @@ footer a:hover{color:var(--gold)}
 </head>
 <body>
 
-<header class="hero" role="img" aria-label="Spredte fragmenter av spec og kode trekkes sammen til tre forbundne noder, og ordet spesifik vises.">
-  <div class="stage" id="stage">
-    <div class="link l1"></div><div class="link l2"></div>
-    <div class="node n1"></div><div class="node n2"></div><div class="node n3"></div>
-    <div class="word">spesifik</div>
+<header class="hero">
+  <div class="film">
+    <iframe src="film/fra-kaos-til-klarhet.html" title="Fra kaos til klarhet — animert gjennomgang av spesifik (14 steg, 1 min 48 s)" allow="fullscreen" allowfullscreen loading="eager"></iframe>
   </div>
 </header>
 
@@ -172,37 +115,5 @@ footer a:hover{color:var(--gold)}
   <a href="https://github.com/ortenheim/spesifik/tree/main/docs">For teknisk dybde →</a>
 </footer>
 
-<script>
-/* Places the drifting fragments. Deterministic (seeded) so every visit looks the same. */
-(function () {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var stage = document.getElementById("stage");
-  var seed = 7;
-  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
-  function r(a, b) { return a + rnd() * (b - a); }
-  var glyphs = ["{ }", "→", "//", "≡", "<>", "#", "[ ]", "::", "↳", "=", "/*", "··"];
-  var narrow = window.innerWidth < 600;
-  var count = narrow ? 22 : 34;
-  for (var i = 0; i < count; i++) {
-    var el = document.createElement("div");
-    var kind = i % 3;
-    if (kind === 0) { el.className = "frag bar"; el.style.width = Math.round(r(18, 70)) + "px"; }
-    else if (kind === 1) { el.className = "frag box"; }
-    else { el.className = "frag glyph"; el.textContent = glyphs[i % glyphs.length]; }
-    var node = Math.floor(rnd() * 3) - 1;       /* which of the three nodes it ends in */
-    var s = el.style;
-    s.setProperty("--ax", r(-46, 46) + "cqw"); s.setProperty("--ay", r(-44, 44) + "cqh");
-    s.setProperty("--bx", r(-44, 44) + "cqw"); s.setProperty("--by", r(-42, 42) + "cqh");
-    s.setProperty("--cx", r(-40, 40) + "cqw"); s.setProperty("--cy", r(-38, 38) + "cqh");
-    s.setProperty("--ar", r(-40, 40) + "deg"); s.setProperty("--br", r(-60, 60) + "deg"); s.setProperty("--cr", r(-30, 30) + "deg");
-    s.setProperty("--tx", "calc(" + node + " * var(--gap) + " + r(-5, 5).toFixed(1) + "cqw)");
-    s.setProperty("--ty", r(-7, 7).toFixed(1) + "cqh");
-    s.setProperty("--nx", "calc(" + node + " * var(--gap))"); s.setProperty("--ny", "0px");
-    s.setProperty("--o", r(0.22, 0.55).toFixed(2));
-    s.setProperty("--d", (-r(0, 0.35)).toFixed(2) + "s");
-    stage.insertBefore(el, stage.firstChild);
-  }
-})();
-</script>
 </body>
 </html>
