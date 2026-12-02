@@ -1,10 +1,10 @@
 # Repoer i økosystemet
 
-*Oversikt over de seks repoene i spesifik-økosystemet — hva hvert gjør, hvilke faser og roller som bruker det, og status.*
+*Oversikt over de seks komponentene i spesifik-økosystemet — hva hver gjør, hvilke faser og roller som bruker den, og status.*
 
-Hver del er åpen, separat versjonert, og kan brukes alene.
+Alt utvikles foreløpig i ett repo: **[github.com/ortenheim/spesifik](https://github.com/ortenheim/spesifik)**. Planen er at hver komponent skilles ut i et eget repo — åpent, separat versjonert og mulig å bruke alene. Navnene under er de planlagte reponavnene.
 
-## spesifik/spesifik-core
+## spesifik-core
 
 **Metodikk og kommandoer.** `alpha · v0.1` · Faser: alle · Roller: alle (inkl. TLT og QA)
 
@@ -17,7 +17,7 @@ METHODOLOGY.md · SPEK-SCHEMA.md
 conformance/      — Bronse · Sølv · Gull
 ```
 
-## spesifik/mcp-spesifik
+## mcp-spesifik
 
 **ADO-sync-motoren.** `alpha` · Fase 3: Bygg · Roller: PM, utvikler
 
@@ -30,7 +30,7 @@ conflict resolution + reconciliation
 Webhook + polling fallback
 ```
 
-## spesifik/html-spec-renderer
+## html-spec-renderer
 
 **HTML-spec-artefakt.** `alpha` · Fase 4: Verifiser · Roller: QA, alle
 
@@ -43,7 +43,7 @@ uat-checklist-generator  — fra SC-IDer
 annex-iv-exporter        — daterte testlogger
 ```
 
-## spesifik/spesifik-templates
+## spesifik-templates
 
 **SPEK-maler og startpakker.** `alpha` · Fase 1–2 · Roller: PM, designer
 
@@ -55,7 +55,7 @@ no/altinn-skjema/    — innsending + signering
 no/brreg-oppslag/    — orgnr-validering
 ```
 
-## spesifik/skills-no
+## skills-no
 
 **Norske Claude Code-skills.** `alpha` · Assessment · QA lag 1 · Fase 4
 
@@ -68,7 +68,7 @@ aiact-classifier   — Annex III-mapping
 a11y-checker · digdir-designsystem
 ```
 
-## spesifik/spesifik-reference
+## spesifik-reference
 
 **Levende referanseimplementasjon.** `planlagt v0.5` · Faser: alle · Roller: alle
 
@@ -80,6 +80,10 @@ apps/api     (TypeScript + Altinn)
 docs/specs/  — 6–10 SPEK.md med SC-IDer
 Public ADO project · HTML-spec live
 ```
+
+## Relatert
+
+**[ortenheim/mcp-no](https://github.com/ortenheim/mcp-no)** — norske offentlige data for KI-agenter: MCP-servere for Brreg, SSB, Doffin, NAV, Kartverket og Altinn.
 
 ---
 
