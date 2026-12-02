@@ -69,7 +69,7 @@ footer a:hover{color:var(--gold)}
 
 <header class="hero">
   <div class="film">
-    <iframe src="film/fra-kaos-til-klarhet.html" title="Fra kaos til klarhet — animert gjennomgang av spesifik (14 steg, 1 min 48 s)" allow="fullscreen" allowfullscreen loading="eager"></iframe>
+    <iframe src="film/fra-kaos-til-klarhet.html" title="Fra kaos til klarhet — animert gjennomgang av spesifik (14 steg, 1 min 48 s)" id="film" allowfullscreen loading="eager"></iframe>
   </div>
 </header>
 
@@ -115,5 +115,16 @@ footer a:hover{color:var(--gold)}
   <a href="https://github.com/ortenheim/spesifik/tree/main/docs">For teknisk dybde →</a>
 </footer>
 
+<script>
+/* The film asks for fullscreen here when the browser will not grant it inside the frame. */
+addEventListener("message", function (e) {
+  var f = document.getElementById("film");
+  if (!e.data || e.data.spesifik !== "fullscreen" || e.source !== f.contentWindow) return;
+  var req = f.requestFullscreen || f.webkitRequestFullscreen;
+  var open = function () { window.open(f.src, "_blank", "noopener"); };
+  if (!req) return open();
+  try { var p = req.call(f); if (p && p.catch) p.catch(open); } catch (err) { open(); }
+});
+</script>
 </body>
 </html>
